@@ -4,9 +4,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce_app/screens/admin_panel_screen.dart';
 import 'package:ecommerce_app/widgets/product_card.dart';
 import 'package:ecommerce_app/screens/product_detail_screen.dart';
-import 'package:ecommerce_app/providers/cart_provider.dart'; // ADD THIS
-import 'package:ecommerce_app/screens/cart_screen.dart';     // ADD THIS
-import 'package:provider/provider.dart';                     // ADD THIS
+import 'package:ecommerce_app/providers/cart_provider.dart';
+import 'package:ecommerce_app/screens/cart_screen.dart';
+import 'package:provider/provider.dart';
+import 'package:ecommerce_app/screens/order_history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -58,26 +59,34 @@ class _HomeScreenState extends State<HomeScreen> {
             ? 'Welcome, ${_currentUser!.email}'
             : 'Home'),
         actions: [
-          // --- CART ICON WITH BADGE ---
+          // Cart button
           Consumer<CartProvider>(
-            builder: (context, cart, child) {
-              return Badge(
-                label: Text(cart.itemCount.toString()),
-                isLabelVisible: cart.itemCount > 0,
-                child: IconButton(
-                  icon: const Icon(Icons.shopping_cart),
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const CartScreen(),
-                      ),
-                    );
-                  },
+            builder: (context, cartProvider, _) => IconButton(
+              icon: const Icon(Icons.shopping_cart),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const CartScreen(),
+                  ),
+                );
+              },
+            ),
+          ),
+
+          // Orders button
+          IconButton(
+            icon: const Icon(Icons.receipt_long),
+            tooltip: 'My Orders',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const OrderHistoryScreen(),
                 ),
               );
             },
           ),
 
+          // Admin button (only if admin)
           if (_userRole == 'admin')
             IconButton(
               icon: const Icon(Icons.admin_panel_settings),
@@ -90,6 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
               },
             ),
 
+          // Logout button
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: _signOut,

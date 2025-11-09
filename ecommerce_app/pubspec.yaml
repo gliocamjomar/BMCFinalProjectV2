@@ -38,6 +38,7 @@ dependencies:
   cloud_firestore: 6.1.0 # pick a version that works with the above
   flutter_native_splash: 2.4.7
   provider: ^6.1.5+1
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:

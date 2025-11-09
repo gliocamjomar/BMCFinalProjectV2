@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:ecommerce_app/providers/cart_provider.dart';
+import 'package:ecommerce_app/screens/order_success_screen.dart'; // 1. ADD THIS
 
-class CartScreen extends StatelessWidget {
+class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
+
+  @override
+  State<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends State<CartScreen> {
+  // 5. Add our loading state variable
+  bool _isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -82,26 +91,47 @@ class CartScreen extends StatelessWidget {
             ),
           ),
 
-          // Checkout button (can be extended later)
+          // Place Order button
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            padding: const EdgeInsets.all(16.0),
             child: ElevatedButton(
-              onPressed: cart.items.isEmpty
-                  ? null
-                  : () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Checkout feature coming soon!'),
-                  ),
-                );
-              },
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size.fromHeight(50),
               ),
-              child: const Text(
-                'Checkout',
-                style: TextStyle(fontSize: 18),
-              ),
+              onPressed: (_isLoading || cart.items.isEmpty)
+                  ? null
+                  : () async {
+                setState(() {
+                  _isLoading = true;
+                });
+
+                try {
+                  final cartProvider = Provider.of<CartProvider>(context, listen: false);
+
+                  await cartProvider.placeOrder();
+                  await cartProvider.clearCart();
+
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(builder: (context) => const OrderSuccessScreen()),
+                        (route) => false,
+                  );
+                } catch (e) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Failed to place order: $e')),
+                  );
+                } finally {
+                  if (mounted) {
+                    setState(() {
+                      _isLoading = false;
+                    });
+                  }
+                }
+              },
+              child: _isLoading
+                  ? const CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              )
+                  : const Text('Place Order'),
             ),
           ),
           const SizedBox(height: 20),
